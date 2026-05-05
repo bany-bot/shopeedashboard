@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shopee AFFF × META Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{--bg:#f0f2f5;--text:#1a1a2e;--muted:#6b7280;--green:#00b37e;--red:#e53e3e;}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+.header{background:linear-gradient(135deg,#00b37e 0%,#00875a 100%);padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:64px;position:sticky;top:0;z-index:50;box-shadow:0 2px 12px rgba(0,0,0,0.15);}
+.logo{display:flex;align-items:center;gap:12px;}
+.logo-icon{width:36px;height:36px;background:rgba(255,255,255,0.2);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;}
+.logo-title{font-size:14px;font-weight:700;color:white;letter-spacing:.5px;}
+.logo-sub{font-size:9px;color:rgba(255,255,255,0.75);font-weight:400;letter-spacing:.3px;}
+.hdr-btns{display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
+.storage-badge{display:flex;align-items:center;gap:5px;font-size:10px;color:#059669;background:#f0fdf4;border-radius:20px;padding:4px 10px;font-weight:600;}
+.nav-tabs{display:flex;gap:4px;padding:16px 24px 0;overflow-x:auto;}
+.nav-tab{padding:10px 18px;border-radius:12px 12px 0 0;font-size:13px;font-weight:500;cursor:pointer;border:none;transition:all .2s;font-family:inherit;white-space:nowrap;}
+.nav-tab.active{background:white;color:var(--text);}
+.nav-tab:not(.active){background:rgba(255,255,255,0.5);color:#555;}
+.nav-tab:not(.active):hover{background:rgba(255,255,255,0.7);}
+.content{background:white;margin:0 24px 24px;border-radius:0 16px 16px 16px;padding:24px;box-shadow:0 2px 12px rgba(0,0,0,0.06);min-height:400px;}
+.tab-content{display:none;}
+.tab-content.active{display:block;}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px;}
+.section-title{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;}
+.sec-icon{width:28px;height:28px;background:#f3f4f6;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px;}
+.filter-panel{background:#f8fafc;border-radius:12px;padding:14px 16px;margin-bottom:18px;display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px;border:1px solid #e5e7eb;}
+.filter-group{display:flex;flex-direction:column;gap:4px;}
+.filter-label{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;}
+.filter-select,.filter-input{border:1px solid #e5e7eb;border-radius:8px;padding:7px 10px;font-size:12px;color:var(--text);background:white;font-family:inherit;outline:none;}
+.filter-select:focus,.filter-input:focus{border-color:var(--green);}
+.ppn-wrap{display:flex;align-items:center;gap:5px;}
+.ppn-wrap input{width:50px;border:1px solid #e5e7eb;border-radius:8px;padding:7px 8px;font-size:12px;text-align:center;font-family:inherit;outline:none;}
+.ppn-wrap input:focus{border-color:var(--green);}
+.period-tabs{display:flex;gap:3px;background:#eef2f7;border-radius:8px;padding:3px;}
+.period-tab{padding:6px 12px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;border:none;background:transparent;color:var(--muted);font-family:inherit;transition:all .15s;}
+.period-tab.active{background:white;color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,0.1);}
+.period-tab:hover:not(.active){background:rgba(255,255,255,0.6);}
+.metrics-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:12px;}
+@media(max-width:900px){.metrics-grid{grid-template-columns:repeat(3,1fr);}}
+@media(max-width:600px){.metrics-grid{grid-template-columns:repeat(2,1fr);}}
+.mc{border-radius:14px;padding:16px 14px;position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s;cursor:default;}
+.mc:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,0,0,0.15);}
+.mc .lbl{font-size:10px;font-weight:700;opacity:.85;margin-bottom:4px;text-transform:uppercase;letter-spacing:.4px;}
+.mc .val{font-size:20px;font-weight:700;line-height:1.2;}
+.mc .ico{position:absolute;right:12px;top:12px;opacity:.2;font-size:20px;}
+.mc-blue{background:#3b82f6;color:white;} .mc-orange{background:#f97316;color:white;}
+.mc-indigo{background:#6366f1;color:white;} .mc-teal{background:#14b8a6;color:white;}
+.mc-pink{background:#ec4899;color:white;} .mc-green{background:#10b981;color:white;}
+.mc-dark{background:#1e293b;color:white;} .mc-darkblue{background:#1d4ed8;color:white;}
+.mc-purple{background:#7c3aed;color:white;} .mc-rose{background:#f43f5e;color:white;}
+.divider{height:1px;background:#f3f4f6;margin:18px 0;}
+.btn{padding:8px 16px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;border:none;font-family:inherit;transition:all .15s;display:inline-flex;align-items:center;gap:5px;}
+.btn-green{background:var(--green);color:white;} .btn-green:hover{background:#009a6e;}
+.btn-red{background:#ef4444;color:white;} .btn-red:hover{background:#dc2626;}
+.btn-blue{background:#3b82f6;color:white;} .btn-blue:hover{background:#2563eb;}
+.btn-purple{background:#7c3aed;color:white;} .btn-purple:hover{background:#6d28d9;}
+.btn-outline{background:white;border:1px solid #e5e7eb;color:var(--text);} .btn-outline:hover{background:#f9fafb;}
+.empty-state{text-align:center;padding:60px 24px;color:var(--muted);}
+.empty-icon{font-size:48px;margin-bottom:14px;}
+.empty-title{font-size:16px;font-weight:600;color:#374151;margin-bottom:6px;}
+.empty-sub{font-size:13px;line-height:1.7;max-width:400px;margin:0 auto;}
+.table-wrap{overflow-x:auto;border-radius:10px;border:1px solid #f0f0f0;}
+table{width:100%;border-collapse:collapse;font-size:12px;}
+th{padding:10px 12px;text-align:left;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;border-bottom:2px solid #f3f4f6;white-space:nowrap;background:#fafafa;}
+td{padding:10px 12px;border-bottom:1px solid #f9fafb;white-space:nowrap;}
+tr:hover td{background:#fafffe;}
+tr.total-row td{font-weight:700;background:#f0fdf4;border-top:2px solid #d1fae5;}
+.td-blue{color:#3b82f6;font-weight:600;} .td-orange{color:#f97316;font-weight:600;}
+.td-green{color:#10b981;font-weight:600;} .td-red{color:#ef4444;font-weight:600;}
+.td-muted{color:var(--muted);}
+.del-btn{background:#fff5f5;border:none;color:#ef4444;width:26px;height:26px;border-radius:6px;cursor:pointer;font-size:12px;display:inline-flex;align-items:center;justify-content:center;}
+.del-btn:hover{background:#fee2e2;}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;}
+.cal-dh{text-align:center;font-size:11px;font-weight:600;color:var(--muted);padding:6px 0;}
+.cal-day{min-height:85px;border-radius:10px;border:1px solid #f0f0f0;padding:8px;font-size:12px;font-weight:600;color:#cbd5e1;cursor:default;transition:all .15s;}
+.cal-day.has-data{color:var(--text);background:white;border-color:#e5e7eb;cursor:pointer;}
+.cal-day.profit{background:#f0fdf4;border-color:#bbf7d0;}
+.cal-day.loss{background:#fff5f5;border-color:#fecaca;}
+.cal-day.has-data:hover{border-color:var(--green);box-shadow:0 2px 8px rgba(0,179,126,0.15);}
+.cal-pb{margin-top:3px;font-size:10px;font-weight:700;color:#10b981;}
+.cal-lb{margin-top:3px;font-size:10px;font-weight:700;color:#ef4444;}
+.cal-meta{font-size:9px;color:var(--muted);display:flex;justify-content:space-between;margin-top:2px;}
+.cal-meta span:last-child{color:#10b981;font-weight:600;}
+.dot{width:6px;height:6px;border-radius:50%;display:inline-block;margin-left:3px;float:right;}
+.dot-g{background:#10b981;} .dot-r{background:#ef4444;}
+.summary-bar{display:flex;gap:10px;margin-bottom:16px;padding:12px 16px;background:#f8fafc;border-radius:10px;border:1px solid #e5e7eb;flex-wrap:wrap;}
+.si{flex:1;min-width:80px;text-align:center;}
+.si .sl{font-size:10px;color:var(--muted);font-weight:600;text-transform:uppercase;}
+.si .sv{font-size:14px;font-weight:700;margin-top:2px;}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);align-items:center;justify-content:center;z-index:200;padding:16px;}
+.modal-bg.show{display:flex;}
+.modal{background:white;border-radius:18px;padding:24px;width:100%;max-width:600px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.2);}
+.modal-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.modal-title{font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px;}
+.modal-close{width:30px;height:30px;border-radius:50%;border:1px solid #e5e7eb;background:white;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;}
+.modal-close:hover{background:#f3f4f6;}
+.inp-row{display:flex;gap:10px;margin-bottom:14px;}
+@media(max-width:480px){.inp-row{flex-direction:column;}}
+.inp-grp{flex:1;}
+.inp-grp label{display:block;font-size:10px;font-weight:700;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.3px;}
+.inp-grp input{width:100%;border:1px solid #e5e7eb;border-radius:8px;padding:9px 12px;font-size:13px;font-family:inherit;color:var(--text);outline:none;transition:border-color .15s;}
+.inp-grp input:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(0,179,126,0.1);}
+.reset-confirm{background:#fff5f5;border:1px solid #fecaca;border-radius:10px;padding:14px;margin-bottom:16px;font-size:13px;color:#7f1d1d;line-height:1.6;}
+.legend{display:flex;gap:14px;margin-bottom:8px;}
+.leg-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);}
+.leg-dot{width:8px;height:8px;border-radius:2px;}
+.bar-wrap{display:flex;gap:3px;align-items:flex-end;height:100px;flex:1;}
+.bar{border-radius:4px 4px 0 0;transition:height .4s ease;min-width:10px;}
+.bar.spend{background:#f97316;} .bar.comm{background:#10b981;}
+.active-badge{display:inline-flex;align-items:center;gap:4px;background:#e0f2fe;color:#0369a1;border-radius:20px;padding:3px 10px;font-size:11px;font-weight:600;margin-left:6px;}
+.toast{position:fixed;bottom:24px;right:24px;background:#1e293b;color:white;padding:12px 18px;border-radius:10px;font-size:12px;font-weight:500;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none;box-shadow:0 4px 20px rgba(0,0,0,0.2);}
+.toast.show{opacity:1;}
+.chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media(max-width:700px){.chart-grid{grid-template-columns:1fr;}}
+.chart-box{background:#f8fafc;border-radius:12px;padding:16px;border:1px solid #e5e7eb;}
+.chart-title{font-size:12px;font-weight:600;color:var(--muted);margin-bottom:12px;}
+.data-count{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:8px 12px;font-size:12px;color:#065f46;font-weight:500;display:inline-flex;align-items:center;gap:6px;}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">
+    <div class="logo-icon">📊</div>
+    <div>
+      <div class="logo-title">SHOPEE AFFF × META</div>
+      <div class="logo-sub">PERFORMANCE DASHBOARD & TAG TRACKING</div>
+    </div>
+  </div>
+  <div class="hdr-btns">
+    <div class="storage-badge">💾 Auto-Save Aktif</div>
+    <button class="btn btn-blue" onclick="exportCSV()">⬇ Export CSV</button>
+    <label class="btn btn-purple" style="cursor:pointer;">⬆ Import CSV<input type="file" accept=".csv" style="display:none;" onchange="importCSV(event)"></label>
+    <button class="btn btn-red" onclick="confirmReset()">🗑 Reset</button>
+    <button class="btn btn-green" onclick="openAdd()">+ Tambah Data</button>
+  </div>
+</div>
+
+<div class="nav-tabs">
+  <button class="nav-tab active" onclick="switchTab('dashboard',this)">📊 Dashboard</button>
+  <button class="nav-tab" onclick="switchTab('calendar',this)">📅 Kalender</button>
+  <button class="nav-tab" onclick="switchTab('detail',this)">📋 Detail Harian</button>
+  <button class="nav-tab" onclick="switchTab('analitik',this)">📈 Analitik</button>
+</div>
+
+<div class="content">
+
+  <!-- DASHBOARD -->
+  <div id="tab-dashboard" class="tab-content active">
+    <div class="section-header">
+      <div class="section-title">
+        <div class="sec-icon">📊</div>Ringkasan Performa
+        <span id="activeBadge" class="active-badge" style="display:none;"></span>
+      </div>
+      <div id="dataCountBadge"></div>
+    </div>
+    <div class="filter-panel">
+      <div class="filter-group">
+        <div class="filter-label">PPN Meta</div>
+        <div class="ppn-wrap">
+          <input type="number" id="ppnRate" value="5" min="0" max="20" onchange="applyFilter()">
+          <span style="font-size:12px;color:var(--muted);">%</span>
+        </div>
+      </div>
+      <div class="filter-group">
+        <div class="filter-label">Periode</div>
+        <div class="period-tabs">
+          <button class="period-tab" onclick="setPeriod('date',this)">📅 Per Tanggal</button>
+          <button class="period-tab" onclick="setPeriod('weekly',this)">📆 Mingguan</button>
+          <button class="period-tab" onclick="setPeriod('monthly',this)">🗓 Bulanan</button>
+          <button class="period-tab active" onclick="setPeriod('all',this)">🔁 Semua Waktu</button>
+        </div>
+      </div>
+      <div class="filter-group" id="datePickerGroup" style="display:none;">
+        <div class="filter-label">Pilih Tanggal</div>
+        <input type="date" class="filter-input" id="filterDate" onchange="applyFilter()">
+      </div>
+      <div class="filter-group" id="weekPickerGroup" style="display:none;">
+        <div class="filter-label">Pilih Minggu</div>
+        <input type="week" class="filter-input" id="filterWeek" onchange="applyFilter()">
+      </div>
+      <div class="filter-group" id="monthPickerGroup" style="display:none;">
+        <div class="filter-label">Pilih Bulan</div>
+        <input type="month" class="filter-input" id="filterMonth" onchange="applyFilter()">
+      </div>
+    </div>
+    <div id="dash-content"></div>
+  </div>
+
+  <!-- KALENDER -->
+  <div id="tab-calendar" class="tab-content">
+    <div class="section-header">
+      <div class="section-title"><div class="sec-icon">📅</div>Kalender Performa Harian</div>
+      <button class="btn btn-green" onclick="openAdd()">+ Tambah Entri</button>
+    </div>
+    <div id="cal-content"></div>
+  </div>
+
+  <!-- DETAIL -->
+  <div id="tab-detail" class="tab-content">
+    <div class="section-header">
+      <div class="section-title"><div class="sec-icon">📋</div>Detail Harian</div>
+      <button class="btn btn-green" onclick="openAdd()">+ Tambah Data</button>
+    </div>
+    <div id="detail-content"></div>
+  </div>
+
+  <!-- ANALITIK -->
+  <div id="tab-analitik" class="tab-content">
+    <div class="section-header">
+      <div class="section-title"><div class="sec-icon">📈</div>Analitik & Visual</div>
+    </div>
+    <div id="analitik-content"></div>
+  </div>
+
+</div>
+
+<!-- MODAL TAMBAH/EDIT -->
+<div class="modal-bg" id="addModal">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div class="modal-title">
+        <span style="background:#f0fdf4;width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px;">➕</span>
+        Tambah / Edit Data Harian
+      </div>
+      <button class="modal-close" onclick="closeModal('addModal')">✕</button>
+    </div>
+    <div class="inp-row">
+      <div class="inp-grp"><label>Tanggal</label><input type="date" id="inp-tgl"></div>
+      <div class="inp-grp"><label>Biaya Iklan Meta (Rp)</label><input type="number" id="inp-biaya" placeholder="Contoh: 25000"></div>
+    </div>
+    <div class="inp-row">
+      <div class="inp-grp"><label>Klik Meta</label><input type="number" id="inp-km" placeholder="0"></div>
+      <div class="inp-grp"><label>Klik Shopee</label><input type="number" id="inp-ks" placeholder="0"></div>
+    </div>
+    <div class="inp-row">
+      <div class="inp-grp"><label>Jumlah Orders</label><input type="number" id="inp-orders" placeholder="0"></div>
+      <div class="inp-grp"><label>GMV (Rp)</label><input type="number" id="inp-gmv" placeholder="0"></div>
+    </div>
+    <div class="inp-row">
+      <div class="inp-grp"><label>Komisi Shopee (Rp)</label><input type="number" id="inp-komisi" placeholder="0"></div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px;">
+      <button class="btn btn-outline" onclick="closeModal('addModal')">Batal</button>
+      <button class="btn btn-green" onclick="saveEntry()">💾 Simpan Data</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL RESET -->
+<div class="modal-bg" id="resetModal">
+  <div class="modal" style="max-width:400px;">
+    <div class="modal-hdr">
+      <div class="modal-title" style="color:#dc2626;">⚠️ Konfirmasi Reset</div>
+      <button class="modal-close" onclick="closeModal('resetModal')">✕</button>
+    </div>
+    <div class="reset-confirm">
+      <strong>Semua data akan dihapus permanen</strong> termasuk dari penyimpanan browser.<br>
+      Pastikan sudah Export CSV sebelum reset. Tindakan ini tidak bisa dibatalkan!
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button class="btn btn-outline" onclick="closeModal('resetModal')">Batal</button>
+      <button class="btn btn-red" onclick="doReset()">Ya, Hapus Semua</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'shopee_meta_dashboard_v4';
+let entries = [];
+let currentPeriod = 'all';
+let gmvChart, profitChart, roiChart;
+
+// ===== STORAGE =====
+function loadFromStorage(){
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw) entries = JSON.parse(raw);
+  } catch(e){ entries = []; }
+}
+function saveToStorage(){
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(entries)); } catch(e){}
+}
+
+// ===== HELPERS =====
+function ppn(){ return (parseFloat(document.getElementById('ppnRate').value)||5)/100; }
+function biayaPPN(b){ return Math.round(b*(1+ppn())); }
+function profit(e){ return e.komisi - biayaPPN(e.biaya); }
+function fmt(n){
+  const a=Math.abs(n),s=n<0?'-':'';
+  if(a>=1000000000) return s+'Rp '+(a/1000000000).toFixed(1)+' M';
+  if(a>=1000000) return s+'Rp '+(a/1000000).toFixed(1)+' Jt';
+  if(a>=1000) return s+'Rp '+Math.round(a/1000)+'K';
+  return s+'Rp '+Math.round(a).toLocaleString('id-ID');
+}
+function fmtFull(n){
+  const s=n<0?'-':'';
+  return s+'Rp '+Math.abs(Math.round(n)).toLocaleString('id-ID');
+}
+function fmtDate(d){
+  const months=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+  const p=d.split('-');
+  return parseInt(p[2])+' '+months[parseInt(p[1])-1]+' '+p[0];
+}
+function fmtDateShort(d){
+  const months=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+  const p=d.split('-');
+  return parseInt(p[2])+' '+months[parseInt(p[1])-1];
+}
+function fmtMonth(d){
+  const months=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  const p=d.split('-');
+  return months[parseInt(p[1])-1]+' '+p[0];
+}
+function getWeekNum(dateStr){
+  const d=new Date(dateStr);
+  const soy=new Date(d.getFullYear(),0,1);
+  const wk=Math.ceil(((d-soy)/86400000+soy.getDay()+1)/7);
+  return d.getFullYear()+'-W'+String(wk).padStart(2,'0');
+}
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+// ===== FILTER =====
+function getFiltered(){
+  if(currentPeriod==='all') return entries;
+  if(currentPeriod==='date'){
+    const fd=document.getElementById('filterDate').value;
+    return fd ? entries.filter(e=>e.tanggal===fd) : entries;
+  }
+  if(currentPeriod==='weekly'){
+    const fw=document.getElementById('filterWeek').value;
+    return fw ? entries.filter(e=>getWeekNum(e.tanggal)===fw) : entries;
+  }
+  if(currentPeriod==='monthly'){
+    const fm=document.getElementById('filterMonth').value;
+    return fm ? entries.filter(e=>e.tanggal.startsWith(fm)) : entries;
+  }
+  return entries;
+}
+function getFilterLabel(){
+  if(currentPeriod==='all') return 'Semua Waktu';
+  if(currentPeriod==='date'){
+    const fd=document.getElementById('filterDate').value;
+    return fd ? fmtDateShort(fd) : 'Per Tanggal';
+  }
+  if(currentPeriod==='weekly'){
+    const fw=document.getElementById('filterWeek').value;
+    if(!fw) return 'Mingguan';
+    const [yr,wk]=fw.split('-W');
+    return 'Minggu ke-'+parseInt(wk)+' '+yr;
+  }
+  if(currentPeriod==='monthly'){
+    const fm=document.getElementById('filterMonth').value;
+    return fm ? fmtMonth(fm+'-01') : 'Bulanan';
+  }
+  return '';
+}
+function setPeriod(p,btn){
+  currentPeriod=p;
+  document.querySelectorAll('.period-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('datePickerGroup').style.display=p==='date'?'flex':'none';
+  document.getElementById('weekPickerGroup').style.display=p==='weekly'?'flex':'none';
+  document.getElementById('monthPickerGroup').style.display=p==='monthly'?'flex':'none';
+  renderDashboard();
+}
+function applyFilter(){ renderDashboard(); }
+
+// ===== RENDER =====
+function render(){
+  renderDashboard();
+  renderCalendar();
+  renderDetail();
+}
+
+function renderDashboard(){
+  const filtered=getFiltered();
+  const badge=document.getElementById('activeBadge');
+  const label=getFilterLabel();
+  const countEl=document.getElementById('dataCountBadge');
+
+  if(currentPeriod!=='all'){ badge.style.display='inline-flex'; badge.textContent='📌 '+label; }
+  else { badge.style.display='none'; }
+
+  if(entries.length>0){
+    countEl.innerHTML=`<div class="data-count">📂 ${entries.length} hari tersimpan</div>`;
+  } else { countEl.innerHTML=''; }
+
+  const el=document.getElementById('dash-content');
+  if(entries.length===0){
+    el.innerHTML=`<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-title">Belum ada data</div><div class="empty-sub">Klik tombol <strong>"+ Tambah Data"</strong> di pojok kanan atas untuk mulai mencatat performa iklan kamu.<br><br>Data tersimpan otomatis di browser dan tidak hilang walau halaman di-refresh.</div><br><button class="btn btn-green" onclick="openAdd()">+ Tambah Data Pertama</button></div>`;
+    return;
+  }
+  if(filtered.length===0){
+    el.innerHTML=`<div class="empty-state"><div class="empty-icon">🔍</div><div class="empty-title">Tidak ada data untuk periode ini</div><div class="empty-sub">Coba pilih periode lain atau tambahkan data untuk tanggal ini.</div></div>`;
+    return;
+  }
+  const tB=filtered.reduce((s,e)=>s+biayaPPN(e.biaya),0);
+  const tK=filtered.reduce((s,e)=>s+e.komisi,0);
+  const tP=tK-tB;
+  const tG=filtered.reduce((s,e)=>s+e.gmv,0);
+  const tKM=filtered.reduce((s,e)=>s+e.klikMeta,0);
+  const tKS=filtered.reduce((s,e)=>s+e.klikShopee,0);
+  const tO=filtered.reduce((s,e)=>s+e.orders,0);
+  const roi=tB>0?((tP/tB)*100).toFixed(2):'0';
+  const roas=tB>0?(tK/tB).toFixed(2):'0';
+  const prod=Math.round(tO*2.2);
+
+  el.innerHTML=`
+    <div class="metrics-grid">
+      <div class="mc mc-blue"><div class="ico">🎯</div><div class="lbl">Klik Meta</div><div class="val">${tKM.toLocaleString('id-ID')}</div></div>
+      <div class="mc mc-orange"><div class="ico">🛒</div><div class="lbl">Klik Shopee</div><div class="val">${tKS.toLocaleString('id-ID')}</div></div>
+      <div class="mc mc-indigo"><div class="ico">📦</div><div class="lbl">Jumlah Pesanan</div><div class="val">${tO.toLocaleString('id-ID')}</div></div>
+      <div class="mc mc-teal"><div class="ico">📦</div><div class="lbl">Produk Terjual</div><div class="val">${prod.toLocaleString('id-ID')}</div></div>
+      <div class="mc mc-pink"><div class="ico">💰</div><div class="lbl">Jumlah GMV</div><div class="val">${fmt(tG)}</div></div>
+    </div>
+    <div class="metrics-grid">
+      <div class="mc mc-green"><div class="ico">💵</div><div class="lbl">Jumlah Komisi</div><div class="val">${fmt(tK)}</div></div>
+      <div class="mc mc-dark"><div class="ico">📈</div><div class="lbl">Biaya Iklan (+PPN)</div><div class="val">${fmt(tB)}</div></div>
+      <div class="mc mc-darkblue"><div class="ico">✨</div><div class="lbl">Keuntungan Bersih</div><div class="val">${fmt(tP)}</div></div>
+      <div class="mc mc-purple"><div class="ico">🎯</div><div class="lbl">ROI</div><div class="val">${roi}%</div></div>
+      <div class="mc mc-rose"><div class="ico">📡</div><div class="lbl">ROAS</div><div class="val">${roas}x</div></div>
+    </div>
+    <div class="divider"></div>
+    <div style="font-size:12px;font-weight:600;color:var(--muted);margin-bottom:8px;">📊 Pengeluaran vs Komisi — ${label}</div>
+    <div class="legend">
+      <div class="leg-item"><div class="leg-dot" style="background:#f97316;"></div>Biaya Iklan</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#10b981;"></div>Komisi</div>
+    </div>
+    <div id="barWrap" style="display:flex;align-items:flex-end;gap:5px;height:110px;overflow-x:auto;padding-bottom:4px;"></div>
+    <div id="barLbls" style="display:flex;gap:5px;margin-top:4px;overflow-x:auto;"></div>`;
+
+  const maxVal=Math.max(...filtered.map(e=>Math.max(biayaPPN(e.biaya),e.komisi)),1);
+  const wrap=document.getElementById('barWrap');
+  const lbl=document.getElementById('barLbls');
+  filtered.forEach(e=>{
+    const bH=Math.max(Math.round((biayaPPN(e.biaya)/maxVal)*100),2);
+    const kH=Math.max(Math.round((e.komisi/maxVal)*100),2);
+    const bw=document.createElement('div');
+    bw.className='bar-wrap';
+    bw.innerHTML=`<div class="bar spend" style="height:${bH}px;width:18px;" title="Biaya: ${fmtFull(biayaPPN(e.biaya))}"></div><div class="bar comm" style="height:${kH}px;width:18px;" title="Komisi: ${fmtFull(e.komisi)}"></div>`;
+    wrap.appendChild(bw);
+    const ld=document.createElement('div');
+    ld.style.cssText='flex:1;min-width:40px;text-align:center;font-size:9px;color:var(--muted);';
+    ld.textContent=fmtDateShort(e.tanggal);
+    lbl.appendChild(ld);
+  });
+}
+
+function renderCalendar(){
+  const el=document.getElementById('cal-content');
+  if(entries.length===0){
+    el.innerHTML=`<div class="empty-state"><div class="empty-icon">📅</div><div class="empty-title">Kalender kosong</div><div class="empty-sub">Tambahkan data harian untuk melihat kalender performa.</div></div>`;
+    return;
+  }
+  const dates=entries.map(e=>e.tanggal);
+  const minDate=dates.reduce((a,b)=>a<b?a:b);
+  const parts=minDate.split('-');
+  const year=parseInt(parts[0]),month=parseInt(parts[1]);
+  const daysInMonth=new Date(year,month,0).getDate();
+  const startDay=new Date(year,month-1,1).getDay();
+  const mNames=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  let html=`<div style="font-size:14px;font-weight:700;margin-bottom:12px;">📅 ${mNames[month-1]} ${year}</div><div class="cal-grid">`;
+  ['Min','Sen','Sel','Rab','Kam','Jum','Sab'].forEach(d=>{html+=`<div class="cal-dh">${d}</div>`;});
+  for(let i=0;i<startDay;i++) html+=`<div></div>`;
+  for(let d=1;d<=daysInMonth;d++){
+    const dStr=year+'-'+String(month).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+    const entry=entries.find(e=>e.tanggal===dStr);
+    if(entry){
+      const p=profit(entry);
+      const isP=p>=0;
+      html+=`<div class="cal-day has-data ${isP?'profit':'loss'}" onclick="editEntry('${dStr}')">
+        ${d}<span class="dot ${isP?'dot-g':'dot-r'}"></span>
+        <div class="${isP?'cal-pb':'cal-lb'}">${isP?'+':''}${fmtFull(p)}</div>
+        <div class="cal-meta"><span>SPND</span><span>${fmtFull(biayaPPN(entry.biaya))}</span></div>
+        <div class="cal-meta"><span>COMM</span><span>${fmtFull(entry.komisi)}</span></div>
+      </div>`;
+    } else {
+      html+=`<div class="cal-day"><span style="color:#d1d5db;font-size:11px;font-weight:400;">${d}</span></div>`;
+    }
+  }
+  html+=`</div>`;
+  el.innerHTML=html;
+}
+
+function renderDetail(){
+  const el=document.getElementById('detail-content');
+  if(entries.length===0){
+    el.innerHTML=`<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-title">Belum ada data</div><div class="empty-sub">Data harian akan muncul di sini setelah kamu menambahkannya.</div></div>`;
+    return;
+  }
+  let tB=0,tKM=0,tKS=0,tO=0,tG=0,tK=0,tP=0;
+  let rows='';
+  entries.forEach((e,i)=>{
+    const b=biayaPPN(e.biaya);
+    const p=profit(e);
+    const roi=b>0?(p/b*100).toFixed(1):'0';
+    const cpc=e.klikMeta>0?Math.round(b/e.klikMeta):0;
+    tB+=b;tKM+=e.klikMeta;tKS+=e.klikShopee;tO+=e.orders;tG+=e.gmv;tK+=e.komisi;tP+=p;
+    rows+=`<tr>
+      <td>${fmtDate(e.tanggal)}</td>
+      <td class="td-blue">${fmtFull(b)}</td>
+      <td class="td-blue">${e.klikMeta.toLocaleString()}</td>
+      <td class="td-muted">Rp ${cpc.toLocaleString()}</td>
+      <td class="td-orange">${e.klikShopee.toLocaleString()}</td>
+      <td class="td-orange">${e.orders}</td>
+      <td>${fmtFull(e.gmv)}</td>
+      <td class="td-green">${fmtFull(e.komisi)}</td>
+      <td class="${p>=0?'td-green':'td-red'}">${fmtFull(p)}</td>
+      <td>${roi}%</td>
+      <td><button class="del-btn" onclick="deleteEntry(${i})" title="Hapus data ini">🗑</button></td>
+    </tr>`;
+  });
+  const tRoi=tB>0?(tP/tB*100).toFixed(1):'0';
+  const tCpc=tKM>0?Math.round(tB/tKM):0;
+  rows+=`<tr class="total-row">
+    <td>TOTAL (${entries.length} hari)</td>
+    <td class="td-blue">${fmtFull(tB)}</td>
+    <td class="td-blue">${tKM.toLocaleString()}</td>
+    <td class="td-muted">Rp ${tCpc.toLocaleString()}</td>
+    <td class="td-orange">${tKS.toLocaleString()}</td>
+    <td class="td-orange">${tO}</td>
+    <td>${fmtFull(tG)}</td>
+    <td class="td-green">${fmtFull(tK)}</td>
+    <td class="${tP>=0?'td-green':'td-red'}">${fmtFull(tP)}</td>
+    <td>${tRoi}%</td>
+    <td></td>
+  </tr>`;
+  el.innerHTML=`
+    <div class="summary-bar">
+      <div class="si"><div class="sl">Total Iklan</div><div class="sv" style="color:#3b82f6;">${fmtFull(tB)}</div></div>
+      <div class="si"><div class="sl">Total Komisi</div><div class="sv" style="color:#10b981;">${fmtFull(tK)}</div></div>
+      <div class="si"><div class="sl">Net Profit</div><div class="sv" style="color:${tP>=0?'#10b981':'#ef4444'};">${fmtFull(tP)}</div></div>
+      <div class="si"><div class="sl">ROI</div><div class="sv">${tRoi}%</div></div>
+      <div class="si"><div class="sl">Total GMV</div><div class="sv">${fmtFull(tG)}</div></div>
+      <div class="si"><div class="sl">Total Orders</div><div class="sv">${tO}</div></div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>Tanggal</th><th>Biaya Iklan</th><th>Klik Meta</th><th>Avg CPC</th>
+          <th>Klik Shopee</th><th>Orders</th><th>GMV</th><th>Komisi</th>
+          <th>Profit Est.</th><th>ROI</th><th>Hapus</th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`;
+}
+
+function renderAnalitik(){
+  const el=document.getElementById('analitik-content');
+  if(entries.length===0){
+    el.innerHTML=`<div class="empty-state"><div class="empty-icon">📈</div><div class="empty-title">Belum ada data</div><div class="empty-sub">Tambahkan data harian terlebih dahulu.</div></div>`;
+    return;
+  }
+  el.innerHTML=`
+    <div class="chart-grid">
+      <div class="chart-box">
+        <div class="chart-title">📊 Distribusi GMV per Hari</div>
+        <div style="position:relative;height:200px;"><canvas id="gmvChart"></canvas></div>
+      </div>
+      <div class="chart-box">
+        <div class="chart-title">📈 Tren Keuntungan Bersih</div>
+        <div style="position:relative;height:200px;"><canvas id="profitChart"></canvas></div>
+      </div>
+    </div>
+    <div class="chart-box" style="margin-top:16px;">
+      <div class="chart-title">🎯 Perbandingan Biaya Iklan vs Komisi per Hari</div>
+      <div style="position:relative;height:180px;"><canvas id="roiChart"></canvas></div>
+    </div>`;
+
+  setTimeout(()=>{
+    const labels=entries.map(e=>fmtDateShort(e.tanggal));
+    if(gmvChart) gmvChart.destroy();
+    if(profitChart) profitChart.destroy();
+    if(roiChart) roiChart.destroy();
+
+    gmvChart=new Chart(document.getElementById('gmvChart'),{
+      type:'bar',
+      data:{labels,datasets:[{label:'GMV (Rp)',data:entries.map(e=>e.gmv),backgroundColor:'#6366f1',borderRadius:6}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{callback:v=>fmt(v)}}}}
+    });
+    profitChart=new Chart(document.getElementById('profitChart'),{
+      type:'line',
+      data:{labels,datasets:[{
+        label:'Profit',
+        data:entries.map(e=>profit(e)),
+        borderColor:'#10b981',
+        backgroundColor:'rgba(16,185,129,0.1)',
+        fill:true,tension:.4,pointRadius:5,pointBackgroundColor:'#10b981',
+        segment:{borderColor:ctx=>profit(entries[ctx.p0DataIndex])<0?'#ef4444':'#10b981'}
+      }]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{callback:v=>fmt(v)}}}}
+    });
+    roiChart=new Chart(document.getElementById('roiChart'),{
+      type:'bar',
+      data:{labels,datasets:[
+        {label:'Biaya Iklan',data:entries.map(e=>biayaPPN(e.biaya)),backgroundColor:'rgba(249,115,22,0.8)',borderRadius:4},
+        {label:'Komisi',data:entries.map(e=>e.komisi),backgroundColor:'rgba(16,185,129,0.8)',borderRadius:4}
+      ]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,position:'top'}},scales:{y:{ticks:{callback:v=>fmt(v)}}}}
+    });
+  },80);
+}
+
+// ===== CRUD =====
+function deleteEntry(i){
+  if(!confirm('Hapus data '+fmtDate(entries[i].tanggal)+'?')) return;
+  entries.splice(i,1);
+  saveToStorage();
+  render();
+  showToast('🗑 Data berhasil dihapus');
+}
+function confirmReset(){
+  if(entries.length===0){showToast('⚠️ Tidak ada data untuk dihapus');return;}
+  document.getElementById('resetModal').classList.add('show');
+}
+function doReset(){
+  entries=[];
+  saveToStorage();
+  closeModal('resetModal');
+  render();
+  showToast('🗑 Semua data berhasil dihapus');
+}
+function openAdd(){
+  const today=new Date().toISOString().split('T')[0];
+  document.getElementById('inp-tgl').value=today;
+  ['biaya','km','ks','orders','gmv','komisi'].forEach(id=>document.getElementById('inp-'+id).value='');
+  document.getElementById('addModal').classList.add('show');
+}
+function editEntry(dStr){
+  const e=entries.find(x=>x.tanggal===dStr);
+  if(!e) return;
+  document.getElementById('inp-tgl').value=e.tanggal;
+  document.getElementById('inp-biaya').value=e.biaya;
+  document.getElementById('inp-km').value=e.klikMeta;
+  document.getElementById('inp-ks').value=e.klikShopee;
+  document.getElementById('inp-orders').value=e.orders;
+  document.getElementById('inp-gmv').value=e.gmv;
+  document.getElementById('inp-komisi').value=e.komisi;
+  document.getElementById('addModal').classList.add('show');
+}
+function saveEntry(){
+  const tgl=document.getElementById('inp-tgl').value;
+  if(!tgl){showToast('⚠️ Pilih tanggal terlebih dahulu!');return;}
+  const entry={
+    tanggal:tgl,
+    biaya:parseInt(document.getElementById('inp-biaya').value)||0,
+    klikMeta:parseInt(document.getElementById('inp-km').value)||0,
+    klikShopee:parseInt(document.getElementById('inp-ks').value)||0,
+    orders:parseInt(document.getElementById('inp-orders').value)||0,
+    gmv:parseInt(document.getElementById('inp-gmv').value)||0,
+    komisi:parseInt(document.getElementById('inp-komisi').value)||0,
+  };
+  const idx=entries.findIndex(e=>e.tanggal===tgl);
+  const isEdit=idx>=0;
+  if(isEdit) entries[idx]=entry;
+  else { entries.push(entry); entries.sort((a,b)=>a.tanggal.localeCompare(b.tanggal)); }
+  saveToStorage();
+  closeModal('addModal');
+  render();
+  showToast(isEdit?'✏️ Data berhasil diperbarui':'💾 Data berhasil disimpan!');
+}
+
+// ===== EXPORT / IMPORT =====
+function exportCSV(){
+  if(entries.length===0){showToast('⚠️ Tidak ada data untuk diekspor');return;}
+  const headers=['Tanggal','Biaya Iklan','Klik Meta','Klik Shopee','Orders','GMV','Komisi Shopee'];
+  const rows=entries.map(e=>[e.tanggal,e.biaya,e.klikMeta,e.klikShopee,e.orders,e.gmv,e.komisi].join(','));
+  const csv='\uFEFF'+[headers.join(','),...rows].join('\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  const now=new Date().toISOString().split('T')[0];
+  a.download=`shopee_meta_data_${now}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('⬇ CSV berhasil diunduh!');
+}
+function importCSV(event){
+  const file=event.target.files[0];
+  if(!file) return;
+  const reader=new FileReader();
+  reader.onload=function(e){
+    try {
+      const lines=e.target.result.replace(/^\uFEFF/,'').split('\n').filter(l=>l.trim());
+      const data=lines.slice(1).map(line=>{
+        const cols=line.split(',');
+        return {
+          tanggal:(cols[0]||'').trim(),
+          biaya:parseInt(cols[1])||0,
+          klikMeta:parseInt(cols[2])||0,
+          klikShopee:parseInt(cols[3])||0,
+          orders:parseInt(cols[4])||0,
+          gmv:parseInt(cols[5])||0,
+          komisi:parseInt(cols[6])||0,
+        };
+      }).filter(e=>e.tanggal && /^\d{4}-\d{2}-\d{2}$/.test(e.tanggal));
+      if(data.length===0){showToast('⚠️ Tidak ada data valid dalam file CSV');return;}
+      data.forEach(newE=>{
+        const idx=entries.findIndex(e=>e.tanggal===newE.tanggal);
+        if(idx>=0) entries[idx]=newE;
+        else entries.push(newE);
+      });
+      entries.sort((a,b)=>a.tanggal.localeCompare(b.tanggal));
+      saveToStorage();
+      render();
+      showToast('⬆ '+data.length+' data berhasil diimport!');
+    } catch(err){
+      showToast('⚠️ Format CSV tidak valid atau file rusak');
+    }
+  };
+  reader.readAsText(file,'UTF-8');
+  event.target.value='';
+}
+
+// ===== TAB & MODAL =====
+function closeModal(id){ document.getElementById(id).classList.remove('show'); }
+function switchTab(tab,btn){
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  btn.classList.add('active');
+  if(tab==='analitik') renderAnalitik();
+  if(tab==='calendar') renderCalendar();
+  if(tab==='detail') renderDetail();
+}
+
+// ===== INIT =====
+const today=new Date().toISOString().split('T')[0];
+document.getElementById('filterDate').value=today;
+document.getElementById('filterMonth').value=today.substring(0,7);
+loadFromStorage();
+render();
+</script>
+</body>
+</html>
